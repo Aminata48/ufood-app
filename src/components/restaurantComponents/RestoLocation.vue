@@ -50,8 +50,8 @@ export default {
       let place = autoComplAdress.getPlace();
       this.m_latitude = place.geometry.location.lat()
       this.m_longitude = place.geometry.location.lng()
-      this.pointA = new google.maps.LatLng(this.m_latitude, this.m_longitude);  
-      this.showDirectionsOnMap()  
+      this.pointA = new google.maps.LatLng(this.m_latitude, this.m_longitude);
+      this.showDirectionsOnMap()
     })
     navigator.geolocation.getCurrentPosition(position => {
       this.m_latitude = position.coords.latitude;
@@ -73,7 +73,7 @@ export default {
         label: this.resto.name,
         map,
       });
-      marker.setMap(map);   
+      marker.setMap(map);
       document.getElementById("directionsMap").style.display ="block";
     },
     directionButtonPressed(){
@@ -96,16 +96,21 @@ export default {
       }
     },
     getAddressFrom(lat, long){
-      let APIkey = "AIzaSyA-Fk7wD4ek5AxjMNcq8cSdrJbCJPrx1Zc";
-      axios.get("https://maps.googleapis.com/maps/api/geocode/json?latlng=" + lat + "," + long + "&key=" + APIkey).then(response => {
+      let APIKey = process.env.VUE_APP_GOOGLE_API_KEY
+
+      axios.get({
+        url: "https://maps.googleapis.com/maps/api/geocode/json?latlng="
+          + lat + "," + long + "&key=" + APIKey
+      })
+        .then(response => {
           if(response.data.error_message){
-            console.log(response.data.error_message);
-          }else{
-            this.adress = response.data.results[0].formatted_address;
+            console.log(response.data.error_message)
+          } else {
+            this.adress = response.data.results[0].formatted_address
           }
         })
-        .catch(error =>{
-          console.log(error.message);
+        .catch(error => {
+          console.log(error.message)
         })
     },
     showDirectionsOnMap(){
@@ -114,7 +119,7 @@ export default {
         zoom: 7,
         center: this.pointA
       };
-      let map = new google.maps.Map(document.getElementById("map"), myOptions); 
+      let map = new google.maps.Map(document.getElementById("map"), myOptions);
       let directionsService = new google.maps.DirectionsService();
       let directionsDisplay = new google.maps.DirectionsRenderer({
         map:map
@@ -146,7 +151,7 @@ export default {
       });
     },
     hideDirections(){
-      document.getElementById("directions").style.display ="none"; 
+      document.getElementById("directions").style.display ="none";
       this.directionsOverlay.suppressMarkers = true;
       this.directionsOverlay.setMap(null);
       this.initializeMap();
